@@ -13,6 +13,10 @@ if (exec 3<>/dev/tcp/127.0.0.1/$PORT) 2>/dev/null; then
 fi
 
 cd "$OPENPI_DIR"
+if [ -z "${SERVER_ARGS:-}" ]; then
+  # Fetch the default checkpoint (12.4 GB) anonymously first; openpi's own download fails on Colab.
+  uv run python "$(dirname "$(readlink -f "$0")")/download_checkpoint.py" gs://openpi-assets/checkpoints/pi05_libero
+fi
 # Default args serve pi05_libero from gs://openpi-assets/checkpoints/pi05_libero.
 # For a fine-tuned checkpoint later:  SERVER_ARGS="policy:checkpoint --policy.config pi05_libero --policy.dir <dir>"
 # shellcheck disable=SC2086

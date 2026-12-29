@@ -28,8 +28,9 @@ else
 fi
 cd "$OPENPI_DIR"
 # LFS objects are not needed to serve a policy; skipping them is what openpi's README does.
+# `uv sync` already installs openpi itself into .venv. Do not add `uv pip install -e .`:
+# outside the venv it targets the system Python and tries to build labmaze with bazel.
 GIT_LFS_SKIP_SMUDGE=1 uv sync
-GIT_LFS_SKIP_SMUDGE=1 uv pip install -e .
 
 echo "== LIBERO client env (Python 3.8)"
 if [ ! -d "$CLIENT_VENV" ]; then

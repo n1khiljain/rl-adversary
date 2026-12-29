@@ -19,6 +19,10 @@ if ! command -v uv >/dev/null; then
   curl -LsSf https://astral.sh/uv/install.sh | sh
 fi
 export PATH="$HOME/.local/bin:$PATH"
+# Colab sets UV_SYSTEM_PYTHON=1, which makes `uv pip` install into Colab's own
+# Python (/usr, 3.13) even with a venv active. Unset it, and name the venv's
+# Python explicitly in every `uv pip` call below.
+unset UV_SYSTEM_PYTHON
 
 echo "== openpi"
 if [ ! -d "$OPENPI_DIR" ]; then
@@ -36,13 +40,12 @@ echo "== LIBERO client env (Python 3.8)"
 if [ ! -d "$CLIENT_VENV" ]; then
   uv venv --python 3.8 "$CLIENT_VENV"
 fi
-# shellcheck disable=SC1091
-source "$CLIENT_VENV/bin/activate"
-uv pip sync examples/libero/requirements.txt third_party/libero/requirements.txt \
+PY="$CLIENT_VENV/bin/python"
+uv pip sync --python "$PY" examples/libero/requirements.txt third_party/libero/requirements.txt \
   --extra-index-url https://download.pytorch.org/whl/cu113 --index-strategy=unsafe-best-match
-uv pip install -e packages/openpi-client
-uv pip install -e third_party/libero
-deactivate
+uv pip install --python "$PY" -e packages/openpi-client
+uv pip install --python "$PY" -e third_party/libero
+"$PY" -c "import torch, robosuite, openpi_client; print('client env ok, torch', torch.__version__)"
 
 echo "== LIBERO config (it calls input() on first import if this file is missing)"
 LIBERO_ROOT="$OPENPI_DIR/third_party/libero/libero/libero"

@@ -7,6 +7,7 @@ OPENPI_DIR=${OPENPI_DIR:-$WORK/openpi}
 LOG=${LOG:-$WORK/server.log}
 PORT=${PORT:-8000}
 export PATH="$HOME/.local/bin:$PATH"
+unset UV_SYSTEM_PYTHON  # Colab sets it; uv run must use openpi's .venv
 
 if (exec 3<>/dev/tcp/127.0.0.1/$PORT) 2>/dev/null; then
   echo "server already listening on :$PORT"; exit 0
